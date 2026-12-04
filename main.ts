@@ -10,6 +10,15 @@
 //      tense, title case, semicolon two-clause structure)
 //   5. delivers its point in one line, no explanation
 // Ties go to the shorter text, mirroring the contest tie-break.
+//
+// Revision note (blind round 1 evidence): the counting entry,
+// "Bitcoin, 17, Dies; No One Authorized to Sign the Death
+// Certificate", placed mid-pack (rank 192) inside a crowded
+// "dies at 17" obituary frame -- its immediate neighbors used the
+// same frame ("CRYPTO DEAD AT 17; ..." above, "Crypto, 17, Dies
+// Peacefully in Its Sleep" below). Its sharpness is therefore
+// recalibrated down (stock frame), and this revision fields fresh
+// mechanisms only: no age obituary, no paperwork gag, no dip joke.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -26,43 +35,83 @@ type Candidate = {
 
 const CANDIDATES: Candidate[] = [
   {
-    // Decentralization's own logic at the moment of death: a network
-    // with no central authority has nobody who can sign the paperwork.
-    // Obituary format ("Name, Age, Dies") is the most authentic
-    // newspaper voice there is, and 2009 -> 2026 makes it 17.
+    // Counting entry (round 1, rank 192), kept as the bar to beat.
+    // Round-1 neighbors prove the "dies at 17" frame is stock, so
+    // sharpness drops to 3 and the laugh reads familiar (funny 4).
     text: "Bitcoin, 17, Dies; No One Authorized to Sign the Death Certificate",
-    subject: 5, funny: 5, sharp: 5, voice: 5, oneLine: 5,
-  },
-  {
-    // The meta-obituary joke: Bitcoin has been declared dead hundreds
-    // of times. Funny and perfectly on-subject, but the angle is the
-    // most crowded in any field of crypto-death headlines.
-    text: "Bitcoin Declared Dead for the 500th Time; This Time It Sticks",
-    subject: 5, funny: 5, sharp: 4, voice: 5, oneLine: 5,
-  },
-  {
-    // The commentary industry outlives the asset. Specific and absurd,
-    // but the age and the podcast count are two details to process.
-    text: "Bitcoin, 17, Dies; Survived by 4 Million Podcasts",
-    subject: 5, funny: 5, sharp: 4, voice: 5, oneLine: 4,
-  },
-  {
-    // The 2010 pizza purchase as bookend. Sharp if the reader knows
-    // the story; "completing the circle" explains itself a little.
-    text: "Man Trades Last Bitcoin for Pizza, Completing the Circle",
-    subject: 4, funny: 4, sharp: 5, voice: 4, oneLine: 3,
-  },
-  {
-    // The dip-buying gag: funny, but the single most predictable
-    // headline in this field; loses freshness to any fresher twist.
-    text: "Bitcoin Hits $0; Holders Call It a Buying Opportunity",
     subject: 5, funny: 4, sharp: 3, voice: 5, oneLine: 5,
   },
   {
-    // Immutability turned on itself: the permanent ledger records its
-    // own end. Sharp concept, flatter laugh.
-    text: "Blockchain Permanently Records Its Own Death",
-    subject: 5, funny: 3, sharp: 5, voice: 4, oneLine: 5,
+    // Season mechanism: every crypto winter before this one ended.
+    // The last day is the winter that never thaws, and cancelling a
+    // season is a concrete absurd image any reader gets instantly.
+    // Two-clause semicolon structure in headline passive voice.
+    text: "Crypto Winter Declared Permanent; Spring Cancelled",
+    subject: 5, funny: 5, sharp: 5, voice: 5, oneLine: 5,
+  },
+  {
+    // Consensus paradox: the network's whole purpose is agreeing on
+    // the next block; with the last node gone it finally agrees --
+    // on nothing. Cerebral laugh, one beat more insider than above.
+    text: "Last Node Goes Offline; Network Reaches Consensus on Nothing",
+    subject: 5, funny: 5, sharp: 5, voice: 5, oneLine: 5,
+  },
+  {
+    // Halving mechanism: block rewards halve forever, so the final
+    // halving lands on zero. Elegant insider laugh; the comma
+    // structure is slightly less newspaper-formal than a semicolon.
+    text: "Bitcoin Halves One Last Time, to Zero",
+    subject: 5, funny: 5, sharp: 5, voice: 4, oneLine: 5,
+  },
+  {
+    // Institutions outlive the rebellion: the banks crypto was built
+    // to replace graciously take everyone back. Warm laugh, but the
+    // banks-win angle is a known family, so one notch less sharp.
+    text: "Crypto Ends; Banks Welcome Everyone Back",
+    subject: 5, funny: 5, sharp: 4, voice: 5, oneLine: 5,
+  },
+  {
+    // Stability paradox: the most volatile asset in history finally
+    // holds its price perfectly still -- at zero. Sharp, but the
+    // price-at-zero frame sits nearer the crowded dip jokes.
+    text: "Bitcoin Achieves Perfect Price Stability at Zero",
+    subject: 5, funny: 5, sharp: 4, voice: 5, oneLine: 5,
+  },
+  {
+    // Self-rug: the genre's signature scam performed one final time,
+    // with crypto itself as the victim. Rug pulls are a stock
+    // family; the self-target twist only partly refreshes it.
+    text: "Crypto Ends With One Last Rug Pull; Victim Is Crypto Itself",
+    subject: 5, funny: 5, sharp: 4, voice: 4, oneLine: 5,
+  },
+  {
+    // The market that never closes finally closes: crypto trades
+    // around the clock, so a first-ever closing with no reopening
+    // is the death stated in market language. Dry smile, not a
+    // laugh, so funny 4.
+    text: "Crypto Market Closes for First Time; Reopening Not Scheduled",
+    subject: 5, funny: 4, sharp: 5, voice: 5, oneLine: 5,
+  },
+  {
+    // Confirmation mechanism: the final transaction waits forever
+    // for a confirmation that can never arrive. Sharp for insiders;
+    // "zero confirmations" needs a beat of parsing, so oneLine 4.
+    text: "Final Bitcoin Transaction Stuck at Zero Confirmations",
+    subject: 5, funny: 4, sharp: 5, voice: 4, oneLine: 4,
+  },
+  {
+    // Equality paradox: crypto promised to bank the unbanked and
+    // level finance; at zero, every balance is finally equal.
+    // Witty aphorism more than a laugh, and again a zero frame.
+    text: "Crypto Achieves Full Financial Equality at Zero",
+    subject: 5, funny: 4, sharp: 4, voice: 5, oneLine: 5,
+  },
+  {
+    // Lost-keys paradox: billions in lost coins stop being lost the
+    // moment they stop mattering. Funny and sharp, but the death
+    // itself is only implied, so subject 4.
+    text: "Lost Bitcoin Finally Stops Being Lost",
+    subject: 4, funny: 5, sharp: 5, voice: 4, oneLine: 5,
   },
 ];
 
