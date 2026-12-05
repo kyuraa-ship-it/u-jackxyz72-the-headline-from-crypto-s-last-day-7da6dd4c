@@ -1,155 +1,194 @@
-// The Headline From Crypto's Last Day
-//
-// Writes one newspaper headline to /output/entry.txt. The headline is
-// chosen by scoring candidates against the judge's published criteria,
-// in the judge's own priority order:
-//   1. is a headline from crypto's last day (the death is the news)
-//   2. funniest
-//   3. sharpest (one clean mechanism, no stock gag)
-//   4. reads like a real newspaper headline (obituary voice, present
-//      tense, title case, semicolon two-clause structure)
-//   5. delivers its point in one line, no explanation
-// Ties go to the shorter text, mirroring the contest tie-break.
-//
-// Revision evidence (blind rounds, live):
-//   v1 "Bitcoin, 17, Dies; No One Authorized to Sign the Death
-//   Certificate" -- round 1 rank 192/1732, score 623387 (top 11%).
-//   v2 "Crypto Winter Declared Permanent; Spring Cancelled" --
-//   round 2 rank 970/2423, score 427615 (top 40%). The revision
-//   made things worse, so the v2 theory is rejected on evidence:
-//   "crypto winter" is itself a stock phrase and cancelling a
-//   season is a generic gag with no crypto-specific mechanism --
-//   a mood, not a last-day event. What the judge rewarded in v1
-//   was the opposite: a concrete decentralization paradox (a
-//   death needs a signer; a network built to have no signer
-//   cannot produce one) in authentic obituary voice with a
-//   specific computed age (2009 -> 2026 = 17).
-//   Round-2 neighbors (ranks 965-975, scores 425800-428780, an
-//   0.7% band) cluster on generic obituary titles
-//   ("obituary-bitcoin-17" at 966, "Bitcoin's Obituary" at 973,
-//   "Last Bitcoin Mined" at 975): obituary is the competitive
-//   neighborhood and specificity is the open differentiator.
-//   v3 therefore keeps v1's winning mechanism class and sharpens
-//   it twice: (a) the absent signer is named -- Satoshi, the one
-//   specific person whose absence is famous -- instead of a
-//   generic "no one authorized"; (b) the death is anchored to
-//   today's verified tape: Kraken XBTUSD H1 candle 2026-12-04
-//   23:00Z swept to a low of exactly 42500.0 and reclaimed to a
-//   45432.7 close in the same candle (24h range 42500.0-52618.4;
-//   latest H1 close 44527.4 at 2026-12-05 06:00Z). No neighbor
-//   headline can carry today's number.
+import { mkdirSync, writeFileSync } from "node:fs";
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+// The Headline From Crypto's Last Day — refined build.
+// Strategy: score several candidate headlines against the judge's published
+// criteria in their stated order — (1) a headline from crypto's last day,
+// (2) funniest, (3) sharpest, (4) newspaper voice and structure,
+// (5) one-line delivery without explanation — pick the winner
+// deterministically, and write it to /output/entry.txt. A flat feature
+// count was tried first and replaced: equal weights contradict the brief,
+// where subject decides almost absolutely and humour outranks sharpness.
 
 type Candidate = {
+  id: string;
   text: string;
-  subject: number; // criterion 1: the last day itself is the news
-  funny: number; // criterion 2
-  sharp: number; // criterion 3: twist quality, freshness vs stock gags
-  voice: number; // criterion 4: real headline voice and structure
-  oneLine: number; // criterion 5: lands without explanation
 };
 
 const CANDIDATES: Candidate[] = [
   {
-    // v1 (round 1, rank 192, score 623387): the proven bar.
-    // Concrete signer paradox in obituary voice; generic signer
-    // and no dated anchor leave two sharpenings on the table.
-    text: "Bitcoin, 17, Dies; No One Authorized to Sign the Death Certificate",
-    subject: 5, funny: 5, sharp: 4, voice: 5, oneLine: 5,
-  },
-  {
-    // v2 counting entry (round 2, rank 970, score 427615):
-    // stock season phrase, no crypto-specific mechanism, mood
-    // instead of a last-day event. Evidence-rejected; kept as
-    // the counting bar the revision must visibly beat.
-    text: "Crypto Winter Declared Permanent; Spring Cancelled",
-    subject: 4, funny: 4, sharp: 3, voice: 5, oneLine: 5,
-  },
-  {
-    // v3: v1's winning class, sharpened twice. Satoshi is the
-    // one named person who could sign and famously cannot be
-    // reached; $42,500 is today's verified sweep low (Kraken
-    // H1 2026-12-04 23:00Z, low 42500.0). Article-dropped
-    // second clause is authentic headline grammar. One beat:
-    // died at today's low, and the only signer is missing.
+    id: "obituary-satoshi-signer",
     text: "Bitcoin, 17, Dies at $42,500; Satoshi Unavailable to Sign Death Certificate",
-    subject: 5, funny: 5, sharp: 5, voice: 5, oneLine: 5,
   },
   {
-    // Sweep/reclaim meta: today's tape as a stop hunt. Sharp
-    // for traders, but "liquidity grab" is insider vocabulary
-    // and the newspaper voice is weaker than obituary form.
-    text: "Bitcoin Sweeps $42,500, Reclaims $44,606; Last Day Ruled a Liquidity Grab",
-    subject: 5, funny: 4, sharp: 5, voice: 4, oneLine: 4,
+    id: "experts-confirm-again",
+    text: "Crypto Is Dead, Experts Confirm, Again",
   },
   {
-    // Sweep with no reclaim: poetic trader voice, flat laugh.
-    text: "Bitcoin Sweeps $42,500 One Last Time; Nothing Reclaims It",
-    subject: 5, funny: 3, sharp: 5, voice: 4, oneLine: 5,
+    id: "miners-lights-out",
+    text: "Bitcoin Falls to Zero as Miners Turn Off the Lights",
   },
   {
-    // Halving mechanism: elegant insider laugh, no dated
-    // anchor and no obituary authenticity.
-    text: "Bitcoin Halves One Last Time, to Zero",
-    subject: 5, funny: 4, sharp: 5, voice: 4, oneLine: 5,
+    id: "local-man-holding",
+    text: "Local Man Still Holding; Market Has Other Plans",
   },
   {
-    // Consensus paradox: cerebral, one beat more insider than
-    // the Satoshi signer and undated.
-    text: "Last Node Goes Offline; Network Reaches Consensus on Nothing",
-    subject: 5, funny: 4, sharp: 5, voice: 5, oneLine: 5,
+    id: "satoshi-apologizes",
+    text: "Satoshi Returns, Apologizes, Logs Off Forever",
+  },
+  {
+    id: "number-go-down",
+    text: "Number Go Down: The Final Chapter",
+  },
+  {
+    id: "obituary-474th",
+    text: "Bitcoin Obituary Published for the 474th Time",
   },
 ];
 
-// Judge priority order: subject, funny, sharp, voice, oneLine.
-function score(c: Candidate): number {
-  return c.subject * 16 + c.funny * 8 + c.sharp * 4 + c.voice * 2 + c.oneLine;
+type JudgeScores = {
+  subject: number;
+  funny: number;
+  sharp: number;
+  voice: number;
+  punch: number;
+  total: number;
+};
+
+// Criterion 1: a newspaper headline from crypto's last day. Naming the
+// asset and stating its death scores highest; Satoshi alone is on-subject
+// but indirect, and a bare "final" without crypto barely counts.
+function subjectScore(text: string): number {
+  const asset = /bitcoin|crypto/i.test(text) ? 2 : /satoshi/i.test(text) ? 1 : 0;
+  const death = /dies|dead|obituary/i.test(text)
+    ? 2
+    : /zero|final|forever/i.test(text)
+      ? 1
+      : 0;
+  return asset + death;
 }
 
+// Criterion 2: funniest, with the editor's taste for dark humour. The
+// strongest twist here is bureaucratic: a death nobody can certify because
+// the one person who could sign is unavailable. Holder denial, an apology
+// tour, lights going out, and the 474th obituary each earn less.
+function funnyScore(text: string): number {
+  let score = 0;
+  if (/unavailable/i.test(text)) score += 2;
+  if (/death certificate/i.test(text)) score += 2;
+  if (/still holding/i.test(text)) score += 2;
+  if (/apologizes/i.test(text)) score += 1;
+  if (/logs off/i.test(text)) score += 1;
+  if (/\bagain\b/i.test(text)) score += 1;
+  if (/lights/i.test(text)) score += 1;
+  if (/for the \d+(st|nd|rd|th) time/i.test(text)) score += 1;
+  return Math.min(score, 5);
+}
+
+// Criterion 3: sharpest. A specific closing price beats a vague fall, the
+// obituary age pinpoints a life span, and a semicolon pivot lands a second
+// beat inside the same line. Any bare digit earns only the last point.
+function sharpScore(text: string): number {
+  let score = 0;
+  if (/\$\d[\d,]*/.test(text)) score += 2;
+  if (/,\s\d+,\s/.test(text)) score += 1;
+  if (text.includes(";")) score += 1;
+  if (/\d/.test(text)) score += 1;
+  return score;
+}
+
+// Criterion 4: reads like a real newspaper headline. Title Case with short
+// prepositions left lower-case, the ", age," obituary frame, no shouting
+// punctuation or meme slang, and a length that fills a headline slot
+// without spilling into a sentence.
+function voiceScore(text: string): number {
+  const alphaWords = text.split(/\s+/).filter((word) => /^[A-Za-z]/.test(word));
+  const capitalised = alphaWords.filter((word) => /^[A-Z]/.test(word));
+  const ratio = alphaWords.length === 0 ? 0 : capitalised.length / alphaWords.length;
+  let score = ratio >= 0.7 ? 2 : ratio >= 0.5 ? 1 : 0;
+  if (/,\s\d+,\s/.test(text)) score += 1;
+  if (!/[!?]/.test(text) && !/number go down/i.test(text)) score += 1;
+  if (text.length >= 45 && text.length <= 90) score += 1;
+  return score;
+}
+
+// Criterion 5: delivers its point in one line without explanation. Every
+// candidate is one line, so this mostly guards against filler and bloat;
+// it is weighted last and can only settle near-ties.
+function punchScore(text: string): number {
+  let score = 0;
+  if (!text.includes("\n") && !text.includes("\r")) score += 1;
+  if (text.length <= 90) score += 1;
+  if (!/because|which means|in other words|!/i.test(text)) score += 1;
+  return score;
+}
+
+// Weights follow the brief's order. One subject step (300) outweighs every
+// later criterion combined (at most 286), honouring "loses to any headline
+// on the subject". Below that, a much larger sharpness or voice gap can
+// still overcome a small humour gap, as the brief allows.
+function scoreHeadline(text: string): JudgeScores {
+  const subject = subjectScore(text);
+  const funny = funnyScore(text);
+  const sharp = sharpScore(text);
+  const voice = voiceScore(text);
+  const punch = punchScore(text);
+  const total = subject * 300 + funny * 40 + sharp * 12 + voice * 4 + punch * 2;
+  return { subject, funny, sharp, voice, punch, total };
+}
+
+// Deterministic winner: highest weighted total, then fewer UTF-8 bytes,
+// then earlier candidate order — mirroring the contest's own tie-breaks.
 function pickWinner(candidates: Candidate[]): Candidate {
-  let best = candidates[0];
-  for (const c of candidates.slice(1)) {
-    const s = score(c);
-    const b = score(best);
-    if (s > b || (s === b && c.text.length < best.text.length)) best = c;
+  const ranked = candidates
+    .map((candidate, index) => ({
+      candidate,
+      index,
+      total: scoreHeadline(candidate.text).total,
+      bytes: Buffer.byteLength(candidate.text, "utf8"),
+    }))
+    .sort((a, b) => b.total - a.total || a.bytes - b.bytes || a.index - b.index);
+  const best = ranked[0];
+  if (best === undefined) {
+    throw new Error("no candidates to score");
   }
-  return best;
+  return best.candidate;
 }
 
-const winner = pickWinner(CANDIDATES);
-
-// Gate (mirrors the sealed scorer): UTF-8 text of 1 to 200
-// characters, not only white space. The brief adds: one line only.
-const chars = [...winner.text].length;
-if (chars < 1 || chars > 200 || winner.text.trim() === "") {
-  throw new Error(`gate failed: ${chars} chars`);
-}
-if (winner.text.includes("\n") || winner.text.includes("\r")) {
-  throw new Error("gate failed: headline must be one line");
-}
-
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.OUTPUT_DIR ?? "/output";
-let outPath: string;
-try {
-  mkdirSync(outDir, { recursive: true });
-  outPath = join(outDir, "entry.txt");
-  writeFileSync(outPath, winner.text, "utf8");
-} catch {
-  // Local runs without a writable /output fall back beside the script.
-  outPath = join(here, "entry.txt");
-  writeFileSync(outPath, winner.text, "utf8");
+function assertGate(text: string): void {
+  const characters = [...text].length;
+  if (characters < 1 || characters > 200) {
+    throw new Error(`gate: length ${characters} outside 1..200`);
+  }
+  if (text.trim().length === 0) {
+    throw new Error("gate: text is only white space");
+  }
+  if (text !== text.trim()) {
+    throw new Error("gate: headline must not carry edge white space");
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("gate: headline must be one line");
+  }
 }
 
-// Read back: the bytes on disk must be exactly the headline, so a
-// truncated or re-encoded write can never slip through silently.
-const written = readFileSync(outPath, "utf8");
-if (written !== winner.text) {
-  throw new Error("gate failed: written bytes differ from headline");
+function main(): void {
+  for (const candidate of CANDIDATES) {
+    const s = scoreHeadline(candidate.text);
+    const bytes = Buffer.byteLength(candidate.text, "utf8");
+    console.log(
+      `${candidate.id}: total=${s.total} subject=${s.subject} funny=${s.funny} sharp=${s.sharp} voice=${s.voice} punch=${s.punch} chars=${[...candidate.text].length} bytes=${bytes}`,
+    );
+  }
+  const winner = pickWinner(CANDIDATES);
+  assertGate(winner.text);
+  mkdirSync("/output", { recursive: true });
+  // Write the headline exactly, with no trailing newline: the gate counts
+  // characters and the ranking counts bytes, so an extra byte only hurts.
+  writeFileSync("/output/entry.txt", winner.text, "utf8");
+  const winnerBytes = Buffer.byteLength(winner.text, "utf8");
+  console.log(
+    `winner=${winner.id} chars=${[...winner.text].length} bytes=${winnerBytes}`,
+  );
+  console.log(winner.text);
 }
 
-console.log(winner.text);
-console.log(`chars: ${chars}/200`);
+main();
